@@ -1,0 +1,6 @@
+<!ELEMENT palinsesto (advertisements)>
+        <!ELEMENT advertisements (advertisement+)>
+        <!ELEMENT advertisement (idC, file, duration)>
+        <!ELEMENT idC (#PCDATA)>
+        <!ELEMENT file (#PCDATA)>
+        <!ELEMENT duration (#PCDATA)>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title th:text="'Palinsesto ' + ${idPalinsesto}"></title>
+</head>
+<body style="margin: 0">
+<iframe
+        height="1080px"
+        id="led-wall"
+        scrolling="no"
+        style="border: none"
+        width="1920px"
+></iframe>
+<div
+        id="infobar"
+        style="
+        position: absolute;
+        width: 1920px;
+        height: 45px;
+        background: rgb(46, 44, 44);
+        top: 1035px;
+        color: white;
+        font-family: Verdana, Geneva, Tahoma, sans-serif;
+        font-size: 32px;
+        text-align: end;
+        padding-right: 30px;
+        left: -30px;
+      "
+></div>
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    const api = "https://api.openweathermap.org/data/2.5/weather?q=Palermo&appid=2dc16d19ac9619813b00d1f44426ccbb";
+    const palinsestoPath = /*[[${palinsestoPath}]]*/ "";
+
+    // Funzione per ottenere la data da stampare nell'infobar
+    function getDate() {
+        var today = new Date();
+        var dd = today.getDate();
+        var mm = today.getMonth() + 1;
+        var yyyy = today.getFullYear();
+        if (dd < 10) {
+            dd = "0" + dd;
+        }
+        if (mm < 10) {
+            mm = "0" + mm;
+        }
+        return dd + "/" + mm + "/" + yyyy;
+    }
+
+    // Funzione per ottenere l'ora da stampare nell'infobar
+    function getTime() {
+        var today = new Date();
+        var hh = today.getHours();
+        var mm = today.getMinutes();
+
+        if (hh < 10) {
+            hh = "0" + hh;
+        }
+        if (mm < 10) {
+            mm = "0" + mm;
+        }
+        return hh + ":" + mm;
+    }
+
+    // Crea l'infobar
+    function infobar() {
+        fetch(api)
+            .then((response) => {
+                return response.json();
+            })
+            .then((data) => {
+                const temperature = Math.round(data.main.temp - 273.15);
+                const weather = data.weather[0].description;
+
+                const infobar = document.getElementById("infobar");
+                infobar.textContent =
+                    " " +
+                    getDate() +
+                    " | " +
+                    getTime() +
+                    ` | ${weather} | ${temperature}°C `;
+            });
+    }
+
+
+    // Richiedo il palinsesto e lo mostro su un iframe
+    function loadAdvertisements() {
+        fetch(palinsestoPath)
+            .then(response => response.text())
+            .then(xmlString => {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+                const iframe = document.getElementById("led-wall");
+
+                // Estraggo tutti gli elementi con tag "advertisement" all'interno del palinsesto
+                const advertisements = xmlDoc.getElementsByTagName("advertisement");
+                let index = 0;
+
+                function loadAdvertisement(advertisement) {
+                    const file = advertisement.querySelector("file").textContent;
+                    const duration = parseInt(advertisement.querySelector("duration").textContent);
+
+                    // Carico la pubblicità nell'iframe
+                    infobar();
+                    iframe.src = file;
+
+                    // Passo alla prossima pubblicità dopo la durata specificata
+                    setTimeout(() => {
+                        index = (index + 1) % advertisements.length;
+                        loadAdvertisement(advertisements[index]);
+                    }, duration * 1000);
+                }
+
+                // Avvia il ciclo di caricamento delle pubblicità
+                if (advertisements.length > 0) {
+                    loadAdvertisement(advertisements[index]);
+                }
+            })
+            .catch(error => {
+                console.error("Error fetching or parsing XML:", error);
+            });
+    }
+
+    // Inizio a caricare le pubblicità
+    loadAdvertisements();
+
+    /*]]>*/
+</script>
+</body>
+</html>

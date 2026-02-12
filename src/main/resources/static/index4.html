@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8"/>
+    <title>LED Wall</title>
+</head>
+<body style="margin: 0">
+<iframe
+        height="1080px"
+        id="led-wall"
+        scrolling="no"
+        style="border: none"
+        width="1920px"
+></iframe>
+<div
+        id="infobar"
+        style="
+        position: absolute;
+        width: 1920px;
+        height: 45px;
+        background: rgb(46, 44, 44);
+        top: 1035px;
+        color: white;
+        font-family: Verdana, Geneva, Tahoma, sans-serif;
+        font-size: 32px;
+        text-align: end;
+        padding-right: 30px;
+        left: -30px;
+      "
+></div>
+
+<script>
+    const api =
+        "https://api.openweathermap.org/data/2.5/weather?q=Palermo&appid=2dc16d19ac9619813b00d1f44426ccbb";
+    const monitoringApi = "http://localhost:8000/JakartaServer_war_exploded/segnalazione";
+    const idImpianto = "4";
+    const idPalinsesto = "4";
+
+    function getDate() {
+        var today = new Date();
+        var dd = today.getDate();
+        var mm = today.getMonth() + 1;
+        var yyyy = today.getFullYear();
+        if (dd < 10) {
+            dd = "0" + dd;
+        }
+        if (mm < 10) {
+            mm = "0" + mm;
+        }
+        return dd + "/" + mm + "/" + yyyy;
+    }
+
+    function getTime() {
+        var today = new Date();
+        var hh = today.getHours();
+        var mm = today.getMinutes();
+
+        if (hh < 10) {
+            hh = "0" + hh;
+        }
+        if (mm < 10) {
+            mm = "0" + mm;
+        }
+        return hh + ":" + mm;
+    }
+
+    function infobar() {
+        fetch(api)
+            .then((response) => {
+                return response.json();
+            })
+            .then((data) => {
+                const temperature = Math.round(data.main.temp - 273.15);
+                const weather = data.weather[0].description;
+
+                var currentdate = new Date();
+                const infobar = document.getElementById("infobar");
+                infobar.textContent =
+                    " " +
+                    getDate() +
+                    " | " +
+                    getTime() +
+                    ` | ${weather} | ${temperature}°C `;
+            });
+    }
+
+    function inviaSegnalazione(idCartellone, durata) {
+        const xhr = new XMLHttpRequest();
+        xhr.open("POST", monitoringApi, true);
+        xhr.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+        xhr.setRequestHeader("Access-Control-Allow-Origin", "*");
+
+        xhr.onreadystatechange = function () {
+            if (xhr.readyState === 4 && xhr.status === 200) {
+                console.log('Segnalazione inviata con successo:', xhr.responseText);
+            } else if (xhr.readyState === 4) {
+                console.error('Errore nell\'invio della segnalazione:', xhr.statusText);
+            }
+        };
+
+        const params = `idImpianto=${idImpianto}&idPalinsesto=${idPalinsesto}&idCartellone=${idCartellone}&durata=${durata}`;
+        xhr.send(params);
+    }
+
+    function loadAdvertisements() {
+        fetch(`http://localhost:8080/palinsesto${idPalinsesto}.xml`)
+            .then(response => response.text())
+            .then(xmlString => {
+                const parser = new DOMParser();
+                const xmlDoc = parser.parseFromString(xmlString, "text/xml");
+                const iframe = document.getElementById("led-wall");
+
+                const advertisements = xmlDoc.getElementsByTagName("advertisement");
+                let index = 0;
+
+                function loadAdvertisement(advertisement) {
+                    const file = advertisement.querySelector("file").textContent;
+                    const duration = parseInt(advertisement.querySelector("duration").textContent);
+
+                    // Carica la pubblicità nell'iframe
+                    infobar();
+                    iframe.src = file;
+
+                    // Passa alla prossima pubblicità dopo la durata specificata
+                    setTimeout(() => {
+                        index = (index + 1) % advertisements.length;
+                        loadAdvertisement(advertisements[index]);
+                    }, duration * 1000);
+                }
+
+                // Avvia il ciclo di caricamento delle pubblicità
+                if (advertisements.length > 0) {
+                    loadAdvertisement(advertisements[index]);
+                }
+
+                setInterval(() => {
+                    var currentAdv = advertisements[index];
+                    const idCartellone = parseInt(currentAdv.querySelector("idC").textContent);
+                    const durata = parseInt(currentAdv.querySelector("duration").textContent);
+                    inviaSegnalazione(idCartellone, durata);
+                }, 120000);
+
+
+            })
+            .catch(error => {
+                console.error("Error fetching or parsing XML:", error);
+            });
+    }
+
+    // Inizia a caricare le pubblicità
+    loadAdvertisements();
+
+</script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="https://www.thymeleaf.org/thymeleaf-extras-springsecurity6">
+<head>
+    <title>Gestione Impianti</title>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link th:href="@{/styles/gestionecss.css}" rel="stylesheet" />
+</head>
+<body>
+<div th:replace="fragments/topnav::navbar"></div>
+<div class="my-body">
+    <div class="my-container">
+        <div class="table-box">
+            <h2 class="titles">Gestione Impianti</h2>
+            <div class="filter">
+                <div class="filter-title">
+                    <h3 class="titles">Filtra per:</h3>
+                </div>
+                <div class="input-filter">
+                    <div class="filter-elements">
+                        <p class="filter-p">Descrizione</p>
+                        <input type="text" id="searchDescription" placeholder="Cerca per descrizione...">
+                    </div>
+                    <div class="filter-elements">
+                        <p class="filter-p">Palinsesto</p>
+                        <select id="filterPalinsesto">
+                            <option value="all">Tutti</option>
+                            <option th:each="palinsesto : ${palinsesti}"
+                                    th:value="${palinsesto.getId()}"
+                                    th:text="${palinsesto.getId()}"></option>
+                        </select>
+                    </div>
+                    <div class="filterStato">
+                        <p class="filter-p">Stato</p>
+                        <div class="filter-radio">
+                            <label class="radio"><input type="radio" name="status" value="all" checked="checked" class="radio_input"><div class="div-radio"></div>Tutti</label>
+                            <label class="radio"><input type="radio" name="status" value="active" class="radio_input"><div class="div-radio"></div>Attivi</label>
+                            <label class="radio"><input type="radio" name="status" value="inactive"class="radio_input"><div class="div-radio"></div>Disattivi</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="table1">
+                <table class="content-table" id="impiantiTable">
+                    <thead>
+                    <tr>
+                        <th>ID Impianto</th>
+                        <th>Descrizione</th>
+                        <th>Latitudine</th>
+                        <th>Longitudine</th>
+                        <th>ID Palinsesto</th>
+                        <th>Stato</th>
+                        <th></th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="impianto : ${impianti}">
+                        <td th:text="${impianto.getIdImpianto()}"></td>
+                        <td>
+                            <input type="text" class="impianto-descrizione" th:value="${impianto.getDescrizione()}">
+                        </td>
+                        <td>
+                            <input type="text" class="impianto-latitudine" th:value="${impianto.getLatitudine()}" pattern="^(\+|-)?(?:90(?:(?:\.0{1,6})?)|(?:[0-9]|[1-8][0-9])(?:(?:\.[0-9]{1,6})?))$">
+                        </td>
+                        <td>
+                            <input type="text" class="impianto-longitudine" th:value="${impianto.getLongitudine()}" pattern="^(\+|-)?(?:180(?:(?:\.0{1,6})?)|(?:[0-9]|[1-8][0-9])(?:(?:\.[0-9]{1,6})?))$">
+                        </td>
+                        <td>
+                            <select class="palinsesto-select">
+                                <option th:each="palinsesto : ${palinsesti}"
+                                        th:value="${palinsesto.getId()}"
+                                        th:text="${palinsesto.getId()}"
+                                        th:selected="${palinsesto.getId()} == ${impianto.getPalinsesto().getId()}">
+                                </option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="checkbox" th:checked="${impianto.isAttivo()}" class="impianto-stato">
+                        </td>
+                        <td>
+                            <button class="save-button" th:data-idimpianto="${impianto.getIdImpianto()}">Salva</button>
+                        </td>
+                        <td>
+                            <button class="delete-button" th:data-idimpianto="${impianto.getIdImpianto()}">Elimina</button>
+                        </td>
+                    </tr>
+                    <!-- RIGA DA INSERIRE-->
+                    <tr>
+                        <td></td>
+                        <td>
+                            <input type="text" class="impianto-descrizione" placeholder="Descrizione">
+                        </td>
+                        <td>
+                            <input type="text" class="impianto-latitudine" placeholder="10.123456" pattern="^(\+|-)?(?:90(?:(?:\.0{1,6})?)|(?:[0-9]|[1-8][0-9])(?:(?:\.[0-9]{1,6})?))$">
+                        </td>
+                        <td>
+                            <input type="text" class="impianto-longitudine" placeholder="10.123456" pattern="^(\+|-)?(?:180(?:(?:\.0{1,6})?)|(?:[0-9]|[1-8][0-9])(?:(?:\.[0-9]{1,6})?))$">
+                        </td>
+                        <td>
+                            <select class="palinsesto-select">
+                                <option value="" selected></option>
+                                <option th:each="palinsesto : ${palinsesti}"
+                                        th:value="${palinsesto.getId()}"
+                                        th:text="${palinsesto.getId()}">
+                                </option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="checkbox" checked="false" class="impianto-stato">
+                        </td>
+                        <td>
+                            <button class="insert-button">Inserisci</button>
+                        </td>
+                        <td></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 class="titles">Dettagli Palinsesti</h2>
+            <table class="content-table">
+                <thead>
+                <tr>
+                    <th>ID Palinsesto</th>
+                    <th>Descrizione Palinsesto</th>
+                    <th>Path Palinsesto</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="palinsesto : ${palinsesti}">
+                    <td th:text="${palinsesto.getId()}"></td>
+                    <td>
+                        <a th:href="@{/palinsesto(id=${palinsesto.getId()})}" th:text="${palinsesto.getDescrizione()}" target="_blank"></a>
+                    </td>
+                    <td th:text="${palinsesto.getPath()}"></td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    $(document).ready(function() {
+        $('#searchDescription').on('keyup', function() {
+            filterTable();
+        });
+
+        $('#filterPalinsesto').on('change', function() {
+            filterTable();
+        });
+
+        $('input[name="status"]').on('change', function() {
+            filterTable();
+        });
+
+        function filterTable() {
+            var searchValue = $('#searchDescription').val().toLowerCase();
+            var statusValue = $('input[name="status"]:checked').val();
+            var palinsestoValue = $('#filterPalinsesto').val();
+
+            $("#impiantiTable tbody tr").filter(function() {
+                var descriptionMatch = $(this).find('.impianto-descrizione').val().toLowerCase().indexOf(searchValue) > -1;
+                var isActive = $(this).find('.impianto-stato').is(':checked');
+                var palinsestoMatch = (palinsestoValue === 'all') ||
+                    ($(this).find('.palinsesto-select').val() === palinsestoValue);
+                var statusMatch = (statusValue === 'all') ||
+                    (statusValue === 'active' && isActive) ||
+                    (statusValue === 'inactive' && !isActive);
+
+                $(this).toggle(descriptionMatch && palinsestoMatch && statusMatch);
+            });
+        }
+    });
+
+    $(document).ready(function() {
+        var csrfToken = $('meta[name="_csrf"]').attr('content');
+        var csrfHeader = $('meta[name="_csrf_header"]').attr('content');
+        $('.save-button').click(function() {
+            var idimpianto = $(this).data('idimpianto');
+            var descrizione = $(this).closest('tr').find('.impianto-descrizione').val();
+            var latitudine = $(this).closest('tr').find('.impianto-latitudine').val();
+            var longitudine = $(this).closest('tr').find('.impianto-longitudine').val();
+            var idpalinsesto = $(this).closest('tr').find('.palinsesto-select').val();
+            var attivo = $(this).closest('tr').find('.impianto-stato').is(':checked');
+
+            const latPattern = $(this).closest('tr').find('.impianto-latitudine').attr('pattern');
+            const lonPattern = $(this).closest('tr').find('.impianto-longitudine').attr('pattern');
+
+            const latitudeIsValid = new RegExp(latPattern).test(latitudine);
+            const longitudeIsValid = new RegExp(lonPattern).test(longitudine);
+
+            // Controllo se entrambe le coordinate sono valide
+            if (latitudeIsValid && longitudeIsValid) {
+
+            $.ajax({
+                url: '/update-impianto',
+                type: 'POST',
+                data: {
+                    idimpianto: idimpianto,
+                    descrizione: descrizione,
+                    latitudine: latitudine,
+                    longitudine: longitudine,
+                    idpalinsesto: idpalinsesto,
+                    attivo: attivo
+                },
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader(csrfHeader, csrfToken);
+                },
+                success: function(response) {
+                    if(response === "success") {
+                        if(!alert('Impianto aggiornato con successo!')){window.location.reload();}
+                    } else {
+                        if(!alert('Errore durante l\'aggiornamento dell\'impianto.')){window.location.reload();}
+                    }
+                },
+                error: function() {
+                    if(!alert('Errore durante la richiesta')){window.location.reload();}
+                }
+            });
+            } else {
+                alert('Coordinate non valide!');
+            }
+
+        });
+    });
+
+    $(document).ready(function() {
+        var csrfToken = $('meta[name="_csrf"]').attr('content');
+        var csrfHeader = $('meta[name="_csrf_header"]').attr('content');
+        $('.delete-button').click(function() {
+            var idimpianto = $(this).data('idimpianto');
+
+            $.ajax({
+                url: '/delete-impianto',
+                type: 'POST',
+                data: {
+                    idimpianto: idimpianto
+                },
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader(csrfHeader, csrfToken);
+                },
+                success: function(response) {
+                    if(response === "success") {
+                        if(!alert('Impianto rimosso con successo!')){window.location.reload();}
+                    } else {
+                        if(!alert('Errore durante la rimozione dell\'impianto.')){window.location.reload();}
+                    }
+                },
+                error: function() {
+                    if(!alert('Errore durante la richiesta')){window.location.reload();}
+                }
+            });
+        });
+    });
+
+    $(document).ready(function() {
+        var csrfToken = $('meta[name="_csrf"]').attr('content');
+        var csrfHeader = $('meta[name="_csrf_header"]').attr('content');
+        $('.insert-button').click(function() {
+            var descrizione = $(this).closest('tr').find('.impianto-descrizione').val();
+            var latitudine = $(this).closest('tr').find('.impianto-latitudine').val();
+            var longitudine = $(this).closest('tr').find('.impianto-longitudine').val();
+            var idpalinsesto = parseInt($(this).closest('tr').find('.palinsesto-select').val());
+            var attivo = $(this).closest('tr').find('.impianto-stato').is(':checked');
+
+            const latPattern = $(this).closest('tr').find('.impianto-latitudine').attr('pattern');
+            const lonPattern = $(this).closest('tr').find('.impianto-longitudine').attr('pattern');
+
+            const latitudeIsValid = new RegExp(latPattern).test(latitudine);
+            const longitudeIsValid = new RegExp(lonPattern).test(longitudine);
+
+            // Controllo se entrambe le coordinate sono valide
+            if (latitudeIsValid && longitudeIsValid) {
+                $.ajax({
+                    url: '/insert-impianto',
+                    type: 'POST',
+                    data: {
+                        descrizione: descrizione,
+                        latitudine: latitudine,
+                        longitudine: longitudine,
+                        idpalinsesto: idpalinsesto,
+                        attivo: attivo
+                    },
+                    beforeSend: function(xhr) {
+                        xhr.setRequestHeader(csrfHeader, csrfToken);
+                    },
+                    success: function(response) {
+                        if(response === "success") {
+                            if(!alert('Impianto inserito con successo!')){window.location.reload();}
+                        } else {
+                            if(!alert('Errore durante l\'inserimento dell\'impianto.')){window.location.reload();}
+                        }
+                    },
+                    error: function() {
+                        if(!alert('Errore durante la richiesta')){window.location.reload();}
+                    }
+                });
+            } else {
+                alert('Coordinate non valide!');
+            }
+        });
+    });
+    /*]]>*/
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE palinsesto SYSTEM "Palinsesto.dtd">
+<palinsesto>
+    <advertisements>
+        <advertisement>
+            <idC>7</idC>
+            <file>/Ads/banner_Cameo.html</file>
+            <duration>12</duration>
+        </advertisement>
+        <advertisement>
+            <idC>8</idC>
+            <file>/Ads/banner_McD.html</file>
+            <duration>10</duration>
+        </advertisement>
+        <advertisement>
+            <idC>9</idC>
+            <file>/Ads/banner_Zalando.html</file>
+            <duration>10</duration>
+        </advertisement>
+    </advertisements>
+</palinsesto>

@@ -1,0 +1,149 @@
+html {
+    position: absolute;
+    top: 0px;
+    left: 0px;
+    border: 1px solid black;
+    width: 1920px;
+    height: 1080px;
+}
+
+body {
+    width: 100%;
+    height: 100%;
+    background-color: aqua;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: 100%;
+    height: 100%;
+    margin: 0 auto;
+    padding: 0px;
+}
+
+.bottle img {
+    position: relative;
+    top: -1250px;
+    left: -100px;
+    height: 650px;
+    transform: rotate(90deg);
+    z-index: 1;
+}
+
+.glass img {
+    padding: 0px;
+    text-align: center;
+    top: 170px;
+    left: -580px;
+    position: relative;
+    animation-name: traslation;
+    animation-duration: 10s;
+    animation-iteration-count: infinite;
+    animation-timing-function: steps(2);
+}
+
+.rectangle {
+    position: absolute;
+    bottom: 0px;
+    left: 0px;
+    width: 200px;
+    height: 600px;
+    background-color: aqua;
+}
+
+.rectangle2 {
+    position: absolute;
+    bottom: 0px;
+    left: 550px;
+    width: 800px;
+    height: 600px;
+    background-color: aqua;
+}
+
+.textarea {
+    position: absolute;
+    bottom: 0px;
+    left: 35%;
+    width: 65%;
+    height: 100%;
+    background-color: rgb(255, 114, 96);
+    text-align: center;
+}
+
+.textarea h1 {
+    position: relative;
+    top: 0;
+    color: white;
+    font-size: 70px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.textarea p {
+    position: relative;
+    top: 0;
+    color: white;
+    font-size: 50px;
+    text-align: center;
+}
+
+.textarea h2 {
+    position: relative;
+    top: 0;
+    color: white;
+    font-size: 70px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.prezzo {
+    position: absolute;
+    font-size: 80px;
+    bottom: 200px;
+    left: 0px;
+    width: 100%;
+    height: 100px;
+    text-align: center;
+    color: rgb(80, 80, 80);
+    animation-name: zoom;
+    animation-duration: 1s;
+    animation-iteration-count: infinite;
+    animation-timing-function: steps(3);
+}
+
+.litro {
+    position: absolute;
+    font-size: 80px;
+    bottom: 130px;
+    left: 0px;
+    width: 100%;
+    height: 100px;
+    text-align: center;
+    color: rgb(80, 80, 80);
+}
+
+@keyframes traslation {
+    0% {
+        transform: translateX(0px);
+    }
+    50% {
+        transform: translateX(726px);
+    }
+    100% {
+        transform: translateX(0px);
+    }
+}
+
+@keyframes zoom {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(2);
+    }
+    100% {
+        transform: scale(1);
+    }
+}

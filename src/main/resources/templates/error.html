@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Errore</title>
+    <link th:href="@{/styles/errorcss.css}" rel="stylesheet" />
+</head>
+<body>
+<div th:replace="fragments/topnav::navbar"></div>
+<div class="my-body">
+    <div class="my-container">
+        <div id="error-container">
+            <h1>Errore: <p>Risorsa non trovata o inattiva</p></h1>
+        </div>
+    </div>
+</div>
+</body>
+</html>

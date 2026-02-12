@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Report delle Pubblicità</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link th:href="@{/styles/reportcss.css}" rel="stylesheet" />
+</head>
+<body>
+<div>
+    <h2 class="titles" th:text="'Report di ' + ${titoloPubblicita}"></h2>
+    <table class="content-table">
+        <thead>
+        <tr>
+            <th>Descrizione dell'impianto</th>
+            <th>ID del palinsesto</th>
+            <th>Numero di apparizioni</th>
+            <th>Impressions</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="report : ${reports}">
+            <td th:text="${report.descrizione}"></td>
+            <td th:text="${report.idPalinsesto}"></td>
+            <td th:text="${report.numeroDiApparizioni}"></td>
+            <td th:text="${report.impressions}"></td>
+        </tr>
+        <tr>
+            <td colspan="2">Totale</td>
+            <td th:text="${totalApparitions}"></td>
+            <td th:text="${totalImpressions}"></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+</html>

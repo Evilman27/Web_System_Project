@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title> Mappa </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+        #Mappa{
+            padding-top: 55px;
+        }
+
+        html,body {
+            height: 100%;
+        }
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+<div th:replace="fragments/topnav::navbar" style="position: relative; z-index: auto"></div>
+<div></div>
+<iframe id="Mappa" src="http://localhost:8000/JakartaServer_war_exploded/mappa.html"></iframe>
+</body>
+</html>

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Elenco Pubblicità</title>
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <link th:href="@{/styles/reportcss.css}" rel="stylesheet" />
+</head>
+<body>
+<div th:replace="fragments/topnav::navbar"></div>
+<div class="my-body">
+    <div class="my-container">
+        <div class="table-box">
+        <h2 class="titles">Elenco Pubblicità</h2>
+        <h3 class="titles">Periodo</h3>
+            <div class="input-form">
+                <label class="radio" for="daily">
+                    <input type="radio" checked="checked" id="daily" name="radio" value="1" class="radio_input"><div class="div-radio"></div>Giornaliero
+                </label>
+                <label class="radio" for="weekly" >
+                    <input type="radio" name="radio" id="weekly" value="7" class="radio_input"><div class="div-radio"></div>Settimanale
+                </label>
+                <label class="radio" for="monthly">
+                    <input type="radio" name="radio" id="monthly" value="30" class="radio_input"><div class="div-radio"></div>Mensile
+                </label>
+                <label class="radio" for="6-monthly">
+                    <input type="radio" name="radio" id="6-monthly" value="182" class="radio_input"><div class="div-radio"></div>Semestrale
+                </label>
+                <label class="radio" for="yearly">
+                    <input type="radio" name="radio" id="yearly" value="364" class="radio_input"><div class="div-radio"></div>Annuale
+                </label>
+            </div>
+            <div class="table-pub">
+                <div class="search">
+                    <div class="filter-title">
+                        <p class="filter-p">Ricerca per titolo</p>
+                    </div>
+                    <div class="input-filter">
+                        <input type="text" id="searchInput" placeholder="Cerca nella tabella...">
+                    </div>
+                </div>
+                <table class="content-table" id="pubblicitaTable">
+                    <thead>
+                    <tr>
+                        <th>ID Pubblicità</th>
+                        <th>Titolo</th>
+                        <th></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="pubblicita : ${pubblicita}">
+                        <td th:text="${pubblicita.idPubblicita}">ID</td>
+                        <td th:text="${pubblicita.titolo}">Titolo</td>
+                        <td>
+                            <button type="button" class="vedi-report-button" th:data-idpubblicita="${pubblicita.idPubblicita}">Vedi Report</button>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div id="reportContainer"></div>
+        </div>
+    </div>
+</div>
+<script th:inline="javascript">
+    /*<![CDATA[*/
+    $(document).ready(function() {
+        var csrfToken = $('meta[name="_csrf"]').attr('content');
+        var csrfHeader = $('meta[name="_csrf_header"]').attr('content');
+
+        $('#searchInput').on('keyup', function() {
+            var value = $(this).val().toLowerCase();
+            $("#pubblicitaTable tbody tr").filter(function() {
+                $(this).toggle($(this).text().toLowerCase().indexOf(value) > -1)
+            });
+        });
+
+        $('.vedi-report-button').click(function() {
+            var idPubblicita = $(this).data('idpubblicita');
+            var intervalloTemporale = $('input[name="radio"]:checked').val();
+
+            $.ajax({
+                url: '/report',
+                type: 'POST',
+                data: {
+                    idPubblicita: idPubblicita,
+                    intervalloTemporale: intervalloTemporale
+                },
+                beforeSend: function(xhr) {
+                    xhr.setRequestHeader(csrfHeader, csrfToken);
+                },
+                success: function(response) {
+                    $('#reportContainer').html(response);
+                    document.getElementById('reportContainer').scrollIntoView({ behavior: 'smooth' });
+                },
+                error: function() {
+                    alert('Errore durante la richiesta');
+                }
+            });
+        });
+    });
+    /*]]>*/
+</script>
+</body>
+</html>

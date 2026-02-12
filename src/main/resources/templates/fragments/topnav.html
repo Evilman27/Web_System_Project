@@ -1,0 +1,22 @@
+<div th:fragment="navbar" xmlns:sec="http://www.w3.org/1999/xhtml">
+    <link th:href="@{/styles/topnavcss.css}" rel="stylesheet" />
+    <header class="nav">
+        <nav>
+            <ul class="nav-links">
+                <li th:classappend="${currentUri == 'gestione-impianti' ? 'active' : ''}">
+                    <a th:classappend="${currentUri == 'gestione-impianti' ? 'active' : ''}" href="/gestione-impianti">Gestione Impianti</a>
+                </li>
+                <li th:classappend="${currentUri == 'report' ? 'active' : ''}">
+                    <a th:classappend="${currentUri == 'report' ? 'active' : ''}" href="/report">Report Pubblicità</a>
+                </li>
+                <li th:classappend="${currentUri == 'mappa' ? 'active' : ''}">
+                    <a th:classappend="${currentUri == 'mappa' ? 'active' : ''}" href="/mappa">Mappa</a>
+                </li>
+            </ul>
+        </nav>
+        <div class="right">
+            <p class="user">Utente: <span sec:authentication="name">Utente</span></p>
+            <a class="cta" href="/logout"><button>Logout</button></a>
+        </div>
+    </header>
+</div>
